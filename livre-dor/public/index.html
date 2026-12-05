@@ -123,7 +123,7 @@ textarea{min-height:120px;resize:vertical;line-height:1.45}
 (function(){
   var C=window.S50||{};
   var $=function(i){return document.getElementById(i)};
-  var RAW='https://raw.githubusercontent.com/'+C.REPO+'/'+C.BRANCH+'/docs/souvenirs/';
+  var API=C.WORKER||'/api';
   var fx=$('fx');
   for(var i=0;i<26;i++){var b=document.createElement('i');b.className='bub';var s=6+Math.random()*22;
     b.style.cssText='left:'+Math.random()*100+'%;width:'+s+'px;height:'+s+'px;animation-duration:'+(9+Math.random()*12)+'s;animation-delay:'+(-Math.random()*20)+'s;--dx:'+((Math.random()-.5)*60)+'px';fx.appendChild(b)}
@@ -166,12 +166,11 @@ textarea{min-height:120px;resize:vertical;line-height:1.45}
     });
   }
   function post(payload){
-    return fetch(C.WORKER+'/post',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)})
+    return fetch(API+'/post',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)})
       .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'server');return j})});
   }
   $('send').addEventListener('click',async function(){
     var name=$('name').value.trim(), msg=$('msg').value.trim();
-    if(!C.WORKER){note("Le dépôt n'est pas encore activé sur ce site.",'err');return}
     if(!name){note('Dites-nous votre prénom ✦','err');$('name').focus();return}
     if(!msg&&!picked.length){note('Ajoutez un message ou une photo.','err');return}
     var btn=$('send');btn.disabled=true;note('Envoi en cours…');
@@ -205,7 +204,7 @@ textarea{min-height:120px;resize:vertical;line-height:1.45}
     el.style.setProperty('--r',r.toFixed(1)+'deg');el.style.setProperty('--t',t.toFixed(1)+'deg');
     if(d.img&&/^[a-z0-9]+\.jpg$/.test(d.img)){
       var w=document.createElement('div');w.className='media';
-      var im=document.createElement('img');im.loading='lazy';im.alt='Souvenir de '+(d.name||'un invité');im.src=RAW+d.img;w.appendChild(im);el.appendChild(w);
+      var im=document.createElement('img');im.loading='lazy';im.alt='Souvenir de '+(d.name||'un invité');im.src=API+'/img/'+d.img;w.appendChild(im);el.appendChild(w);
     }
     if(d.text){var tx=document.createElement('div');tx.className='txt';tx.textContent=d.text;el.appendChild(tx)}
     var who=document.createElement('div');who.className='who';who.textContent=d.name||'Un invité';el.appendChild(who);
@@ -219,7 +218,7 @@ textarea{min-height:120px;resize:vertical;line-height:1.45}
     $('count').textContent=arr.length?(arr.length+(arr.length>1?' souvenirs déjà déposés':' souvenir déjà déposé')):'';
   }
   function load(){
-    var url=C.WORKER?C.WORKER+'/list':RAW+'index.json?'+Math.floor(Date.now()/60000);
+    var url=API+'/list';
     fetch(url).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(list){
       if(!Array.isArray(list))return;
       list.forEach(function(d){if(d&&typeof d.id==='string'&&/^[a-z0-9]+$/.test(d.id))known[d.id]=d});

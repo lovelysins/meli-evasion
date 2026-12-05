@@ -1,0 +1,6 @@
+{
+  "name": "livre-dor-sandrine-50",
+  "private": true,
+  "type": "module",
+  "dependencies": { "@netlify/blobs": "^8.1.0", "@netlify/functions": "^2.8.0" }
+}
