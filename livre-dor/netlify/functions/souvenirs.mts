@@ -44,8 +44,7 @@ export default async (req: Request, context: Context) => {
       hits.set(ip, recent);
 
       const b = await req.json();
-      const code = Netlify.env.get("PARTY_CODE") ?? "9990d4"; // code du QR : pas un secret
-      if (!code || b.k !== code) return json({ error: "bad_code" }, 403);
+      // Pas de code exigé : le lien est partagé par QR code, la limite de débit et de taille suffisent.
       const name = clean(b.name, 60);
       const text = clean(b.text, 1500);
       if (!name) return json({ error: "name" }, 400);
